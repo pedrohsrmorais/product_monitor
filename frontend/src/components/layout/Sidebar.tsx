@@ -4,16 +4,22 @@ import {
   Play,
   History,
   Package,
+  Download,
+  Sparkles,
   Database
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { LogoutButton } from "@/components/auth/LogoutButton";
+
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Nova Coleta', href: '/nova-coleta', icon: Play },
   { name: 'Execuções', href: '/execucoes', icon: History },
   { name: 'Produtos', href: '/produtos', icon: Package },
+  { name: 'Extrações', href: '/extracoes', icon: Download },
+  { name: 'Purple IA', href: '/purple-ia', icon: Sparkles },
 ];
+
+import { cn } from '@/lib/utils';
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 export function Sidebar() {
   const location = useLocation();
@@ -27,8 +33,8 @@ export function Sidebar() {
             <Database className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-sidebar-accent-foreground">Price Scraper</h1>
-            <p className="text-xs text-muted-foreground">Admin Panel</p>
+            <h1 className="text-lg font-semibold text-sidebar-accent-foreground">Origin Lab</h1>
+            <p className="text-xs text-muted-foreground">Painel administrativo</p>
           </div>
         </div>
 

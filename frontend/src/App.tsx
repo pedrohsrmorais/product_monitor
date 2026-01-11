@@ -7,6 +7,8 @@ import NovaColeta from "./pages/NovaColeta";
 import Execucoes from "./pages/Execucoes";
 import Produtos from "./pages/Produtos";
 import NotFound from "./pages/NotFound";
+import Extracoes from "./pages/Extracoes";
+import PurpleIA from "./pages/PurpleIA";
 
 const App = () => (
   <BrowserRouter>
@@ -47,6 +49,24 @@ const App = () => (
         element={
           <ProtectedRoute>
             <Produtos />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/extracoes"
+        element={
+          <ProtectedRoute>
+            <Extracoes />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purple-ia"
+        element={
+          <ProtectedRoute>
+            <PurpleIA />
           </ProtectedRoute>
         }
       />

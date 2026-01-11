@@ -10,6 +10,28 @@ export interface ScrapingExecution {
   productsCount?: number;
 }
 
+export type ProductDetailsResponse = {
+  product: {
+    id: number;
+    scrape_job_id: number;
+    marketplace_id: number;
+    name: string;
+    price_value: number | null;
+    price_text: string | null;
+    product_url: string;
+    image_url: string | null;
+    scraped_at: string;
+  };
+  details: null | {
+    id: number;
+    description: string | null;
+    specs_json: any; // depois você tipa melhor
+    content_hash: string | null;
+    collected_at: string;
+  };
+};
+
+
 export type Product = {
   id: number;
   name: string;

@@ -1,29 +1,49 @@
-import { useState } from 'react';
-import { Search, Package, Filter } from 'lucide-react';
-import { Product, SUPPORTED_SITES } from '@/types/scraping';
-import { ProductCard } from './ProductCard';
-import { Input } from '@/components/ui/input';
+import { useMemo, useState } from "react";
+import { Search, Package, Filter, Trash2 } from "lucide-react";
+import { Product, SUPPORTED_SITES } from "@/types/scraping";
+import { ProductCard } from "./ProductCard";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 interface ProductsGridProps {
   products: Product[];
+  onClickProduct?: (product: Product) => void; // abre modal
+  onDeleteProduct?: (product: Product) => void; // opcional: excluir
+  showDelete?: boolean; // opcional (default = true se onDeleteProduct existir)
 }
 
-export function ProductsGrid({ products }: ProductsGridProps) {
-  const [searchFilter, setSearchFilter] = useState('');
-  const [siteFilter, setSiteFilter] = useState('all');
+export function ProductsGrid({
+  products,
+  onClickProduct,
+  onDeleteProduct,
+  showDelete,
+}: ProductsGridProps) {
+  const [searchFilter, setSearchFilter] = useState("");
+  const [siteFilter, setSiteFilter] = useState("all");
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesSite = siteFilter === 'all' || product.marketplace === siteFilter;
-    return matchesSearch && matchesSite;
-  });
+  const canDelete = Boolean(onDeleteProduct);
+  const shouldShowDelete = showDelete ?? canDelete;
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+      const matchesSearch = product.name
+        .toLowerCase()
+        .includes(searchFilter.toLowerCase());
+
+      // seu tipo antigo usa product.marketplace
+      const matchesSite =
+        siteFilter === "all" || product.marketplace === siteFilter;
+
+      return matchesSearch && matchesSite;
+    });
+  }, [products, searchFilter, siteFilter]);
 
   return (
     <div className="space-y-6">
@@ -38,6 +58,7 @@ export function ProductsGrid({ products }: ProductsGridProps) {
             className="pl-10"
           />
         </div>
+
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
           <Select value={siteFilter} onValueChange={setSiteFilter}>
@@ -46,6 +67,7 @@ export function ProductsGrid({ products }: ProductsGridProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos os sites</SelectItem>
+
               {SUPPORTED_SITES.map((site) => (
                 <SelectItem key={site.id} value={site.id}>
                   <span className="flex items-center gap-2">
@@ -61,15 +83,55 @@ export function ProductsGrid({ products }: ProductsGridProps) {
 
       {/* Results count */}
       <p className="text-sm text-muted-foreground">
-        {filteredProducts.length} produto{filteredProducts.length !== 1 ? 's' : ''} encontrado{filteredProducts.length !== 1 ? 's' : ''}
+        {filteredProducts.length} produto
+        {filteredProducts.length !== 1 ? "s" : ""} encontrado
+        {filteredProducts.length !== 1 ? "s" : ""}
       </p>
 
       {/* Grid */}
       {filteredProducts.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {filteredProducts.map((product) => {
+            const clickable = Boolean(onClickProduct);
+
+            return (
+              <div key={product.id} className="relative">
+                {/* botão delete (opcional) */}
+                {shouldShowDelete && canDelete ? (
+                  <div className="absolute right-2 top-2 z-10">
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      className="h-9 w-9 rounded-full shadow"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onDeleteProduct?.(product);
+                      }}
+                      aria-label="Excluir produto"
+                      title="Excluir"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : null}
+
+                {/* Card clicável (abre modal) */}
+                {clickable ? (
+                  <button
+                    type="button"
+                    className="w-full text-left"
+                    onClick={() => onClickProduct?.(product)}
+                  >
+                    <ProductCard product={product} />
+                  </button>
+                ) : (
+                  <ProductCard product={product} />
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-12 text-center">
